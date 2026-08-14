@@ -22,11 +22,17 @@ import { FloatingWidget } from './components/FloatingWidget';
 import { TaskForm } from './components/TaskForm';
 import { CategoryManager } from './components/CategoryManager';
 import { ExportImportModal } from './components/ExportImportModal';
-import { useSupabaseSync } from './hooks/useSupabaseSync';
 import { Auth } from './components/Auth';
+import { useSupabaseSync } from './hooks/useSupabaseSync';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 
 export default function App() {
   const { session, tasks, categories, loading, saveTask, deleteTask, saveCategory, deleteCategory } = useSupabaseSync();
+
+  useEffect(() => {
+    const appWindow = getCurrentWindow();
+    appWindow.setAlwaysOnTop(true).catch(console.error);
+  }, []);
 
   const [appMode, setAppMode] = useState<AppMode>('floating');
   const [dockPosition, setDockPosition] = useState<DockPosition>('bottom-right');

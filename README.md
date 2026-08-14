@@ -1,17 +1,15 @@
-# Floater Tasks
+# TaskMate (Floating Task List)
 
-A modern, real-time syncing task management application built with **React**, **Vite**, **TailwindCSS**, and **Supabase**, packaged as a desktop application using **Tauri v2**. 
-
-Features an aesthetic "glassmorphism" design, light/dark modes, floating desktop widget support, drag-and-drop capability, and instant cross-device synchronization.
+A minimalist, high-performance macOS floating task manager built with **Tauri v2**, **React**, and **Supabase**. TaskMate acts as a floating, always-on-top widget that you can summon anywhere with a global shortcut.
 
 ## Features
 
-- **Real-Time Sync**: Add a task on your phone's browser and watch it instantly appear on your desktop widget.
-- **Supabase Backend**: Fully integrated authentication and PostgreSQL database.
-- **Cross-Platform**: Runs natively on macOS (via Tauri) and as a responsive web app for iOS/Android.
-- **Beautiful UI**: Modern glassmorphism UI with smooth framer-motion animations.
-- **Categorization**: Group tasks by custom colors and icons.
-- **Subtasks & Priority**: Break tasks down and tag them by importance.
+- 🪄 **Always on Top Widget:** A sleek, glassy widget that hovers over your other windows.
+- ⚡ **Global Shortcut:** Press `Cmd + Shift + Space` from *anywhere* in macOS to instantly summon or dismiss your task list.
+- 🎙️ **Offline Voice Transcription:** Built-in native Apple `SFSpeechRecognizer` integration for offline, high-speed task dictation (no API keys required).
+- ☁️ **Cloud Sync:** Secure, real-time database sync via Supabase.
+- 🎨 **Modern UI:** Built with TailwindCSS and Framer Motion for buttery smooth animations.
+- 📉 **Ultra-Lightweight:** Unused packages stripped out and Vite chunk-splitting enabled for a blazing fast <3MB binary.
 
 ## Prerequisites
 

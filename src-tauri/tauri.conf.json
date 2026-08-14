@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "floater-task-list",
-        "title": "Floater",
+        "title": "TaskMate",
         "width": 380,
         "height": 620,
         "resizable": true,
@@ -37,6 +37,7 @@
     ],
     "android": {
       "debugApplicationIdSuffix": ".debug"
-    }
+    },
+    "macOS": {}
   }
 }

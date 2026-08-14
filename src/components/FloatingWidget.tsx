@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Plus,
@@ -12,7 +12,10 @@ import {
   Moon,
   Sparkles,
   RotateCcw,
+  Mic,
+  Loader2,
 } from 'lucide-react';
+import { transcribeAudio } from '../utils/transcriber';
 import {
   AppMode,
   Category,
@@ -87,6 +90,12 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
 }) => {
   const [quickInput, setQuickInput] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordingStartRef = useRef<number>(0);
 
   const isFullscreen = appMode === 'fullscreen';
 
@@ -97,7 +106,78 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
     setQuickInput('');
   };
 
-  // Position calculation for widget
+  const handleMicClick = async () => {
+    if (isListening) {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+        mediaRecorderRef.current.stop();
+      }
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        console.error('❌ Microphone API not available. Check System Settings → Privacy & Security → Microphone.');
+        setQuickInput('Error: Mic API not found');
+        setTimeout(() => setQuickInput(''), 3000);
+        return;
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Use 100ms timeslices to ensure data is available even for short recordings
+      const mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 128000 });
+      mediaRecorderRef.current = mediaRecorder;
+      audioChunksRef.current = [];
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach(track => track.stop());
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+
+        const elapsed = Date.now() - recordingStartRef.current;
+        if (elapsed < 800 || audioBlob.size < 1000) {
+          // Recording was too short (under 800ms) or empty. Discard silently.
+          return;
+        }
+
+        setIsTranscribing(true);
+        try {
+          // Race transcription against a 30-second timeout
+          const timeoutPromise = new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('Transcription timed out after 30s. Check if speech recognition permission was granted.')), 30000)
+          );
+          const text = await Promise.race([transcribeAudio(audioBlob), timeoutPromise]);
+          if (text) {
+            setQuickInput(prev => prev ? prev + ' ' + text : text);
+          } else {
+            console.warn('⚠️ No speech detected.');
+          }
+        } catch (error: any) {
+          console.error('Transcription failed:', error);
+          // Show error temporarily in the input box instead of a blocking alert
+          const prev = quickInput;
+          setQuickInput('❌ Error: ' + (error?.message ?? error));
+          setTimeout(() => setQuickInput(prev), 4000);
+        } finally {
+          setIsTranscribing(false);
+        }
+      };
+
+      mediaRecorder.start(100); // 100ms timeslices
+      recordingStartRef.current = Date.now();
+      setIsListening(true);
+    } catch (error: any) {
+      console.error('Microphone access denied:', error);
+      setQuickInput('❌ Mic denied. Check System Settings.');
+      setTimeout(() => setQuickInput(''), 4000);
+    }
+  };
+
   return (
     <div
       className="flex flex-col h-screen w-screen bg-white dark:bg-[#121215] text-zinc-800 dark:text-zinc-200 overflow-hidden font-mono"
@@ -161,18 +241,49 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
               placeholder="+ Add task... (Press Enter)"
               value={quickInput}
               onChange={(e) => setQuickInput(e.target.value)}
-              className="w-full pl-3 pr-7 py-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
+              className="w-full pl-3 pr-16 py-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
             />
-            {quickInput && (
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+              {quickInput && (
+                <button
+                  type="button"
+                  onClick={() => setQuickInput('')}
+                  className="text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 text-xs px-1"
+                >
+                  ×
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setQuickInput('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 text-xs"
+                onClick={handleMicClick}
+                disabled={isTranscribing}
+                className={`p-1 rounded-md transition-colors ${
+                  isListening
+                    ? 'bg-red-100 text-red-500 dark:bg-red-900/30 ring-1 ring-red-400'
+                    : 'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                } ${isTranscribing ? 'opacity-50 cursor-not-allowed' : ''}`}
+                title={isListening ? 'Click to stop recording' : 'Click to record voice task'}
               >
-                ×
+                {isTranscribing ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Mic className={`h-3.5 w-3.5 ${isListening ? 'animate-pulse' : ''}`} />
+                )}
               </button>
-            )}
+            </div>
           </div>
+
+          {/* Mic status bar */}
+          {(isListening || isTranscribing) && (
+            <div className="mt-1.5 text-[10px] font-mono flex items-center gap-2">
+              {isListening && (
+                <span className="text-red-400 animate-pulse">🎙 Recording... speak your task, then click mic to stop</span>
+              )}
+              {isTranscribing && (
+                <span className="text-amber-400">✦ Transcribing...</span>
+              )}
+            </div>
+          )}
 
           <button
             type="submit"

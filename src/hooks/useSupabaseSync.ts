@@ -40,16 +40,25 @@ export function useSupabaseSync() {
 
       if (catRes.data) {
         if (catRes.data.length === 0) {
-          // Seed a default category if none exist
-          const defaultCatId = crypto.randomUUID();
-          await supabase.from('categories').insert({
-            id: defaultCatId,
+          // Seed default categories if none exist (for multi-user support)
+          const defaultCategories: Category[] = [
+            { id: crypto.randomUUID(), name: 'Work', color: '#3B82F6', icon: 'Briefcase' },
+            { id: crypto.randomUUID(), name: 'Personal', color: '#10B981', icon: 'User' },
+            { id: crypto.randomUUID(), name: 'Urgents', color: '#EF4444', icon: 'Zap' },
+            { id: crypto.randomUUID(), name: 'Shopping', color: '#F59E0B', icon: 'ShoppingCart' },
+            { id: crypto.randomUUID(), name: 'Health', color: '#8B5CF6', icon: 'Heart' },
+          ];
+
+          const dbCats = defaultCategories.map(c => ({
+            id: c.id,
             user_id: session.user.id,
-            name: 'General',
-            color: '#6B7280',
-            icon: 'hash',
-          });
-          setCategories([{ id: defaultCatId, name: 'General', color: '#6B7280', icon: 'hash' }]);
+            name: c.name,
+            color: c.color,
+            icon: c.icon,
+          }));
+
+          await supabase.from('categories').insert(dbCats);
+          setCategories(defaultCategories);
         } else {
           const mappedCats: Category[] = catRes.data.map((c) => ({
             id: c.id,

@@ -34,7 +34,7 @@ export const Auth: React.FC = () => {
       <div className="w-full max-w-sm p-6 bg-white dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-xl">
         <div className="flex items-center gap-2 justify-center mb-8 text-blue-500">
           <Target className="h-6 w-6" />
-          <h1 className="text-xl font-bold tracking-tight">Tasks</h1>
+          <h1 className="text-xl font-bold tracking-tight">TaskMate</h1>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
