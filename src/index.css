@@ -2,6 +2,47 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --color-apple-glass: var(--apple-glass);
+  --color-apple-glass-hover: var(--apple-glass-hover);
+  --color-apple-surface: var(--apple-surface);
+  --color-apple-surface-hover: var(--apple-surface-hover);
+  --color-apple-surface-active: var(--apple-surface-active);
+  --color-apple-border: var(--apple-border);
+  --color-apple-border-light: var(--apple-border-light);
+  --color-apple-text: var(--apple-text);
+  --color-apple-text-muted: var(--apple-text-muted);
+  --color-apple-blue: var(--apple-blue);
+}
+
+:root {
+  /* LIGHT MODE */
+  --apple-glass: rgba(255, 255, 255, 0.95);
+  --apple-glass-hover: rgba(255, 255, 255, 1);
+  --apple-surface: rgba(242, 242, 247, 0.8);
+  --apple-surface-hover: rgba(229, 229, 234, 0.8);
+  --apple-surface-active: rgba(209, 209, 214, 0.8);
+  --apple-border: rgba(60, 60, 67, 0.15);
+  --apple-border-light: rgba(60, 60, 67, 0.08);
+  --apple-text: #000000;
+  --apple-text-muted: #6b6b70;
+  --apple-blue: #007aff;
+}
+
+.dark {
+  /* DARK MODE */
+  --apple-glass: rgba(28, 28, 30, 0.95);
+  --apple-glass-hover: rgba(44, 44, 46, 0.95);
+  --apple-surface: rgba(58, 58, 60, 0.6);
+  --apple-surface-hover: rgba(72, 72, 74, 0.8);
+  --apple-surface-active: rgba(99, 99, 102, 0.8);
+  --apple-border: rgba(255, 255, 255, 0.15);
+  --apple-border-light: rgba(255, 255, 255, 0.08);
+  --apple-text: #ffffff;
+  --apple-text-muted: #98989f;
+  --apple-blue: #0a84ff;
+}
+
 @layer utilities {
   .custom-scrollbar::-webkit-scrollbar {
     width: 4px;
@@ -19,16 +60,14 @@
   }
 }
 
-* {
-  font-family: "MonoLisa", "Dank Mono", "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
+
 
 body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
   user-select: none;
-  font-family: "MonoLisa", "Dank Mono", "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
 

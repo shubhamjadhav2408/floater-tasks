@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { X, Calendar, Trash2, Check, Sparkles } from 'lucide-react';
+import { X, Calendar, Trash2, Check, CheckSquare } from 'lucide-react';
 import { Category, Priority, Task, SubTask } from '../types';
 
 interface TaskFormProps {
@@ -102,24 +102,24 @@ export const TaskForm: React.FC<TaskFormProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs font-mono">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/60 backdrop-blur-sm font-sans">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="w-full max-w-lg bg-[#141417] border border-zinc-800 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-zinc-200"
+        className="w-full max-w-lg bg-apple-glass backdrop-blur-xl border border-apple-border rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-apple-text"
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-800 bg-[#18181b]">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-apple-border-light bg-transparent">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-blue-400" />
-            <h3 className="font-bold text-white text-xs tracking-tight">
-              {initialTask ? 'edit_task' : 'new_task'}
+            <CheckSquare className="h-4 w-4 text-apple-blue" />
+            <h3 className="font-semibold text-apple-text text-sm tracking-tight">
+              {initialTask ? 'Edit Task' : 'New Task'}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+            className="p-1 rounded text-apple-text-muted hover:text-apple-text hover:bg-apple-surface transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -129,8 +129,8 @@ export const TaskForm: React.FC<TaskFormProps> = ({
         <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar flex-1 text-xs">
           {/* Title */}
           <div>
-            <label className="block text-xs text-zinc-400 mb-1">
-              task_title *
+            <label className="block text-xs text-apple-text-muted mb-1 font-medium capitalize">
+              Task Title <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
@@ -139,119 +139,129 @@ export const TaskForm: React.FC<TaskFormProps> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               autoFocus
-              className="w-full px-3 py-2 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-600"
+              className="w-full px-3 py-2.5 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text placeholder:text-apple-text-muted/50 focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs text-zinc-400 mb-1">
-              description / notes
+            <label className="block text-xs text-apple-text-muted mb-1.5 font-medium capitalize">
+              Description / Notes
             </label>
             <textarea
               rows={2}
               placeholder="Notes, links, instructions..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 placeholder:text-zinc-600 focus:outline-none focus:border-zinc-600"
+              className="w-full px-3 py-2.5 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text placeholder:text-apple-text-muted/50 focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all leading-relaxed"
             />
           </div>
 
           {/* Category & Priority Row */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             {/* Category */}
             <div>
-              <label className="block text-xs text-zinc-400 mb-1">
-                category
+              <label className="block text-xs text-apple-text-muted mb-1.5 font-medium capitalize">
+                Category
               </label>
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 focus:outline-none"
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="w-full pl-3 pr-8 py-2 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all appearance-none cursor-pointer"
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-apple-text-muted">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+                </div>
+              </div>
             </div>
 
             {/* Priority */}
             <div>
-              <label className="block text-xs text-zinc-400 mb-1">
-                priority
+              <label className="block text-xs text-apple-text-muted mb-1.5 font-medium capitalize">
+                Priority
               </label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as Priority)}
-                className="w-full px-3 py-2 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 focus:outline-none"
-              >
-                <option value="low">Low Priority</option>
-                <option value="medium">Medium Priority</option>
-                <option value="high">High Priority</option>
-                <option value="urgent">Urgent 🔥</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as Priority)}
+                  className="w-full pl-3 pr-8 py-2 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all appearance-none cursor-pointer"
+                >
+                  <option value="low">Low Priority</option>
+                  <option value="medium">Medium Priority</option>
+                  <option value="high">High Priority</option>
+                  <option value="urgent">Urgent 🔥</option>
+                </select>
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-apple-text-muted">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Quick Date Shortcuts & Date/Time pickers */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs text-zinc-400 flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-zinc-500" />
-                due_date & time
+          <div className="pt-2">
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs text-apple-text-muted flex items-center gap-1.5 font-medium capitalize">
+                <Calendar className="h-3.5 w-3.5" />
+                Due Date & Time
               </label>
-              <div className="flex items-center gap-1.5 text-[10px]">
+              <div className="flex items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => handleSetQuickDate('today')}
-                  className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                  className="px-2.5 py-1 rounded bg-apple-surface text-apple-text hover:bg-apple-surface-hover transition-colors font-medium capitalize"
                 >
-                  today
+                  Today
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSetQuickDate('tomorrow')}
-                  className="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                  className="px-2.5 py-1 rounded bg-apple-surface text-apple-text hover:bg-apple-surface-hover transition-colors font-medium capitalize"
                 >
-                  tomorrow
+                  Tomorrow
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <input
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full px-3 py-2 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 focus:outline-none"
+                className="w-full px-3 py-2.5 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all cursor-pointer"
               />
               <input
                 type="time"
                 value={dueTime}
                 onChange={(e) => setDueTime(e.target.value)}
-                className="w-full px-3 py-2 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 focus:outline-none"
+                className="w-full px-3 py-2.5 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all cursor-pointer"
               />
             </div>
           </div>
 
           {/* Subtasks Builder */}
           <div>
-            <label className="block text-xs text-zinc-400 mb-1">
-              subtasks ({subtasks.length})
+            <label className="block text-xs text-apple-text-muted mb-1 font-medium capitalize">
+              Subtasks ({subtasks.length})
             </label>
             <div className="space-y-1.5 mb-2">
               {subtasks.map((sub) => (
                 <div
                   key={sub.id}
-                  className="flex items-center justify-between px-3 py-1.5 bg-[#18181b] border border-zinc-800/60 rounded text-xs"
+                  className="flex items-center justify-between px-3 py-1.5 bg-apple-surface border border-apple-border-light rounded text-xs"
                 >
-                  <span className="text-zinc-300 truncate">{sub.title}</span>
+                  <span className="text-apple-text truncate">{sub.title}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveSubtask(sub.id)}
-                    className="text-zinc-500 hover:text-red-400 p-0.5"
+                    className="text-apple-text-muted hover:text-red-500 p-0.5 transition-colors"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -262,7 +272,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({
             <div className="flex gap-2">
               <input
                 type="text"
-                placeholder="+ add subtask step..."
+                placeholder="+ Add subtask step..."
                 value={subtaskInput}
                 onChange={(e) => setSubtaskInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -271,13 +281,13 @@ export const TaskForm: React.FC<TaskFormProps> = ({
                     handleAddSubtask();
                   }
                 }}
-                className="flex-1 px-3 py-1.5 bg-[#18181b] border border-zinc-800 rounded-lg text-xs font-mono text-zinc-100 focus:outline-none"
+                className="flex-1 px-3 py-2.5 bg-apple-surface border border-apple-border rounded-lg text-sm font-sans text-apple-text focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all"
               />
               <button
                 type="button"
                 onClick={handleAddSubtask}
                 disabled={!subtaskInput.trim()}
-                className="px-3 py-1.5 bg-zinc-800 text-zinc-200 rounded-lg font-mono text-xs hover:bg-zinc-700 disabled:opacity-30 transition-colors"
+                className="px-4 py-2.5 bg-apple-blue text-white rounded-lg font-medium text-sm hover:opacity-90 disabled:opacity-30 transition-all shadow-sm"
               >
                 Add
               </button>
@@ -285,26 +295,26 @@ export const TaskForm: React.FC<TaskFormProps> = ({
           </div>
 
           {/* Pin & Duration options */}
-          <div className="pt-2 flex items-center justify-between border-t border-zinc-800 text-xs">
-            <label className="flex items-center gap-2 cursor-pointer text-zinc-300">
+          <div className="pt-3 flex items-center justify-between border-t border-apple-border-light text-xs mt-2">
+            <label className="flex items-center gap-2 cursor-pointer text-apple-text-muted hover:text-apple-text transition-colors">
               <input
                 type="checkbox"
                 checked={pinned}
                 onChange={(e) => setPinned(e.target.checked)}
-                className="rounded border-zinc-700 bg-zinc-800 text-blue-500 h-4 w-4"
+                className="rounded border-apple-border bg-apple-surface text-apple-blue h-4 w-4"
               />
-              pin_to_top
+              Pin to top
             </label>
 
             <div className="flex items-center gap-1.5">
-              <span className="text-zinc-500 text-[11px]">est_min:</span>
+              <span className="text-apple-text-muted text-[11px]">Est. Minutes:</span>
               <input
                 type="number"
                 min="1"
                 max="480"
                 value={estimatedMinutes || ''}
                 onChange={(e) => setEstimatedMinutes(e.target.value ? Number(e.target.value) : undefined)}
-                className="w-16 px-2 py-1 bg-[#18181b] border border-zinc-800 rounded text-xs font-mono text-zinc-100"
+                className="w-16 px-2 py-1 bg-apple-surface border border-apple-border rounded text-sm font-sans text-apple-text focus:outline-none focus:border-apple-blue text-center"
               />
             </div>
           </div>
@@ -314,14 +324,14 @@ export const TaskForm: React.FC<TaskFormProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 text-xs font-mono transition-colors"
+              className="px-4 py-2 rounded-lg text-apple-text-muted hover:text-apple-text hover:bg-apple-surface text-xs font-mono transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!title.trim()}
-              className="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-mono disabled:opacity-40 transition-all flex items-center gap-1.5"
+              className="px-5 py-2 bg-apple-blue hover:opacity-90 text-white rounded-lg text-xs font-mono disabled:opacity-40 transition-all flex items-center gap-1.5 shadow-sm"
             >
               <Check className="h-4 w-4" />
               {initialTask ? 'Save' : 'Create'}

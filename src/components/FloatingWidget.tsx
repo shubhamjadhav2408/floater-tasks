@@ -10,10 +10,12 @@ import {
   VolumeX,
   Sun,
   Moon,
-  Sparkles,
+  SlidersHorizontal,
   RotateCcw,
   Mic,
   Loader2,
+  Bell,
+  BellOff,
 } from 'lucide-react';
 import { transcribeAudio } from '../utils/transcriber';
 import {
@@ -42,6 +44,8 @@ interface FloatingWidgetProps {
   onSetFilter: (filter: FilterType) => void;
   onSetSelectedCategory: (catId: string) => void;
   onSetSearchQuery: (query: string) => void;
+  notificationsEnabled: boolean;
+  onToggleNotifications: () => void;
   onToggleSound: () => void;
   onToggleTheme: () => void;
   onChangeDockPosition: (pos: DockPosition) => void;
@@ -73,6 +77,8 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
   onSetFilter,
   onSetSelectedCategory,
   onSetSearchQuery,
+  notificationsEnabled,
+  onToggleNotifications,
   onToggleSound,
   onToggleTheme,
   onQuickAddTask,
@@ -180,16 +186,16 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
 
   return (
     <div
-      className="flex flex-col h-screen w-screen bg-white dark:bg-[#121215] text-zinc-800 dark:text-zinc-200 overflow-hidden font-mono"
+      className="flex flex-col h-screen w-screen bg-apple-glass backdrop-blur-3xl text-apple-text overflow-hidden font-sans"
     >
       {/* HEADER BAR */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-200 dark:border-zinc-800/80 bg-zinc-50 dark:bg-[#18181b]/90 select-none shrink-0" data-tauri-drag-region>
+      <div className="flex items-center justify-between pl-[72px] pr-4 py-3 border-b border-apple-border-light bg-transparent select-none shrink-0" data-tauri-drag-region>
         <div className="flex items-center gap-2.5 pointer-events-none">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-zinc-900 dark:text-white text-xs tracking-tight">
+            <span className="font-semibold text-apple-text text-sm tracking-tight">
               Tasks
             </span>
-            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-300 dark:border-zinc-700/50">
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-apple-surface text-apple-text-muted border border-apple-border-light">
               {stats.active} active
             </span>
           </div>
@@ -202,8 +208,8 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
               onClick={() => setShowSearch(!showSearch)}
               className={`p-1.5 rounded-md transition-colors ${
                 showSearch || searchQuery
-                  ? 'bg-zinc-200 dark:bg-zinc-800 text-blue-600 dark:text-blue-400'
-                  : 'text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800/60'
+                  ? 'bg-apple-surface-active text-apple-blue'
+                  : 'text-apple-text-muted hover:text-apple-text hover:bg-apple-surface'
               }`}
               title="Search tasks"
             >
@@ -214,17 +220,28 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
             <button
               onClick={onToggleSound}
               className={`p-1.5 rounded-md transition-colors ${
-                soundEnabled ? 'text-zinc-700 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800/60' : 'text-zinc-400 dark:text-zinc-600'
+                soundEnabled ? 'text-apple-text hover:bg-apple-surface' : 'text-apple-text-muted hover:text-apple-text hover:bg-apple-surface'
               }`}
               title={soundEnabled ? 'Sound enabled' : 'Sound muted'}
             >
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
 
+          {/* Notifications Toggle */}
+          <button
+              onClick={onToggleNotifications}
+              className={`p-1.5 rounded-md transition-colors ${
+                notificationsEnabled ? 'text-apple-text hover:bg-apple-surface' : 'text-apple-text-muted hover:text-apple-text hover:bg-apple-surface'
+              }`}
+              title={notificationsEnabled ? 'Notifications enabled' : 'Notifications muted'}
+            >
+            {notificationsEnabled ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+          </button>
+
           {/* Theme Toggle */}
           <button
             onClick={onToggleTheme}
-            className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800/60 transition-colors"
+            className="p-1.5 rounded-md text-apple-text-muted hover:text-apple-text hover:bg-apple-surface transition-colors"
             title="Toggle Theme"
           >
             {themeMode === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
@@ -233,7 +250,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
       </div>
 
       {/* QUICK ADD ENTRY FIELD */}
-      <div className="p-3 bg-white dark:bg-[hsl(240,8%,8%)] border-b border-zinc-200 dark:border-zinc-800/80 shrink-0">
+      <div className="p-3 bg-apple-glass border-b border-apple-border-light shrink-0">
         <form onSubmit={handleQuickInputSubmit} className="flex items-center gap-2">
           <div className="relative flex-1">
             <input
@@ -241,14 +258,14 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
               placeholder="+ Add task... (Press Enter)"
               value={quickInput}
               onChange={(e) => setQuickInput(e.target.value)}
-              className="w-full pl-3 pr-16 py-2 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
+              className="w-full pl-3 pr-16 py-2 bg-apple-surface border border-apple-border rounded-lg text-xs font-sans text-apple-text placeholder:text-apple-text-muted focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all shadow-sm"
             />
             <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
               {quickInput && (
                 <button
                   type="button"
                   onClick={() => setQuickInput('')}
-                  className="text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 text-xs px-1"
+                  className="text-apple-text-muted hover:text-apple-text text-xs px-1"
                 >
                   ×
                 </button>
@@ -257,10 +274,10 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
                 type="button"
                 onClick={handleMicClick}
                 disabled={isTranscribing}
-                className={`p-1 rounded-md transition-colors ${
+                className={`p-2 rounded-lg transition-all ${
                   isListening
-                    ? 'bg-red-100 text-red-500 dark:bg-red-900/30 ring-1 ring-red-400'
-                    : 'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    ? 'bg-red-500/20 text-red-500 ring-1 ring-red-400'
+                    : 'text-apple-text-muted hover:text-apple-text hover:bg-apple-surface'
                 } ${isTranscribing ? 'opacity-50 cursor-not-allowed' : ''}`}
                 title={isListening ? 'Click to stop recording' : 'Click to record voice task'}
               >
@@ -277,10 +294,10 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
           {(isListening || isTranscribing) && (
             <div className="mt-1.5 text-[10px] font-mono flex items-center gap-2">
               {isListening && (
-                <span className="text-red-400 animate-pulse">🎙 Recording... speak your task, then click mic to stop</span>
+                <span className="text-red-500 animate-pulse">🎙 Recording... speak your task, then click mic to stop</span>
               )}
               {isTranscribing && (
-                <span className="text-amber-400">✦ Transcribing...</span>
+                <span className="text-orange-500">✦ Transcribing...</span>
               )}
             </div>
           )}
@@ -297,11 +314,11 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
           <button
             type="button"
             onClick={onOpenTaskModal}
-            className="px-2.5 py-2 bg-zinc-50 dark:bg-[#18181b] hover:bg-zinc-100 dark:hover:bg-[#27272a] border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 rounded-lg text-xs font-mono transition-colors shrink-0 flex items-center gap-1"
-            title="Open detailed task form"
+            className="px-2.5 py-2 bg-apple-surface hover:bg-apple-surface-hover border border-apple-border text-apple-text-muted rounded-lg text-xs font-sans transition-colors shrink-0 flex items-center gap-1.5 shadow-sm"
+            title="Open advanced task form"
           >
-            <Sparkles className="h-3.5 w-3.5 text-blue-400" />
-            <span className="hidden sm:inline">Details</span>
+            <SlidersHorizontal className="h-3.5 w-3.5 text-blue-500" />
+            <span className="hidden sm:inline">Options</span>
           </button>
         </form>
 
@@ -315,13 +332,13 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
               className="mt-2"
             >
               <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-apple-text-muted" />
                 <input
                   type="text"
                   placeholder="Filter tasks..."
                   value={searchQuery}
                   onChange={(e) => onSetSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-3 py-1.5 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded-lg text-xs font-mono text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600"
+                  className="w-full pl-8 pr-3 py-1.5 bg-apple-surface border border-apple-border rounded-lg text-xs font-mono text-apple-text focus:outline-none focus:border-apple-blue focus:ring-1 focus:ring-apple-blue transition-all"
                 />
               </div>
             </motion.div>
@@ -330,48 +347,50 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
       </div>
 
       {/* FILTER TABS & CATEGORIES BAR */}
-      <div className="px-3 py-2 bg-zinc-50 dark:bg-[#18181b]/50 border-b border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar shrink-0">
-        {/* Status Filter Chips */}
-        <div className="flex items-center gap-1 shrink-0">
+      <div className="px-3 py-2 bg-transparent border-b border-apple-border-light flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar shrink-0">
+        {/* Status Filter Chips (Segmented Control) */}
+        <div className="flex items-center p-0.5 bg-apple-surface rounded-lg shrink-0">
           {(['all', 'active', 'today', 'urgent', 'completed'] as FilterType[]).map((f) => (
             <button
               key={f}
               onClick={() => onSetFilter(f)}
-              className={`px-2 py-1 rounded text-[11px] font-mono capitalize transition-all shrink-0 ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium capitalize transition-all shrink-0 ${
                 filter === f
-                  ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700'
-                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800/40'
+                  ? 'bg-apple-surface-active text-apple-text shadow-sm'
+                  : 'text-apple-text-muted hover:text-apple-text'
               }`}
             >
-              {f === 'today' ? 'due_today' : f}
+              {f === 'today' ? 'today' : f}
             </button>
           ))}
         </div>
 
         {/* Category dropdown */}
-        <select
-          value={selectedCategory}
-          onChange={(e) => onSetSelectedCategory(e.target.value)}
-          className="px-2 py-1 bg-zinc-50 dark:bg-[#18181b] border border-zinc-200 dark:border-zinc-800 rounded text-[11px] font-mono text-zinc-700 dark:text-zinc-300 shrink-0 focus:outline-none"
-        >
-          <option value="all">all_categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
+        <div className="relative">
+          <select
+            value={selectedCategory}
+            onChange={(e) => onSetSelectedCategory(e.target.value)}
+            className="pl-2.5 pr-6 py-1 bg-apple-surface hover:bg-apple-surface-hover border border-apple-border rounded-lg text-xs font-sans text-apple-text shrink-0 focus:outline-none shadow-sm cursor-pointer transition-colors appearance-none"
+          >
+            <option value="all">All Categories</option>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+          <div className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-apple-text-muted">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </div>
+        </div>
       </div>
 
       {/* TASK LIST DISPLAY AREA */}
       <div className="flex-1 p-3 overflow-y-auto custom-scrollbar space-y-2 min-h-[220px]">
         {tasks.length === 0 ? (
-          <div className="py-12 text-center text-zinc-500 font-mono space-y-2">
-            <CheckCircle2 className="h-6 w-6 mx-auto text-zinc-400 dark:text-zinc-600" />
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">
-              no_tasks_found
-            </p>
-            <p className="text-[11px] max-w-xs mx-auto text-zinc-500 dark:text-zinc-600">
+          <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+            <CheckCircle2 className="h-6 w-6 mx-auto text-apple-text-muted" />
+            <p className="text-xs text-apple-text-muted">
               {searchQuery || filter !== 'all' || selectedCategory !== 'all'
                 ? 'Try resetting active search or filters.'
                 : 'All caught up! Add a new task above.'}
@@ -397,7 +416,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
       </div>
 
       {/* BOTTOM TOOLBAR / STATS FOOTER */}
-      <div className="px-3.5 py-2.5 bg-zinc-50 dark:bg-[#18181b]/90 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 shrink-0 text-xs font-mono">
+      <div className="px-3.5 py-2.5 bg-transparent border-t border-apple-border-light flex items-center justify-between gap-2 shrink-0 text-xs font-sans">
         {/* Progress summary */}
         <TaskStats stats={stats} compact />
 
@@ -405,7 +424,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={onOpenCategoryManager}
-            className="p-1.5 rounded text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1.5 rounded text-apple-text-muted hover:text-apple-text hover:bg-apple-surface transition-colors"
             title="Manage Categories"
           >
             <Tag className="h-3.5 w-3.5" />
@@ -413,7 +432,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
 
           <button
             onClick={onOpenExportModal}
-            className="p-1.5 rounded text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+            className="p-1.5 rounded text-apple-text-muted hover:text-apple-text hover:bg-apple-surface transition-colors"
             title="Backup & Export"
           >
             <Download className="h-3.5 w-3.5" />
@@ -422,7 +441,7 @@ export const FloatingWidget: React.FC<FloatingWidgetProps> = ({
           {stats.completed > 0 && (
             <button
               onClick={onClearCompleted}
-              className="px-2 py-1 text-[10px] text-zinc-500 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded transition-colors flex items-center gap-1"
+              className="px-2 py-1 text-[10px] text-apple-text-muted hover:text-red-600 hover:bg-red-50 rounded transition-colors flex items-center gap-1"
               title="Clear completed tasks"
             >
               <RotateCcw className="h-3 w-3" /> clear_done

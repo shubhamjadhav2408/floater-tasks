@@ -24,6 +24,7 @@ import { CategoryManager } from './components/CategoryManager';
 import { ExportImportModal } from './components/ExportImportModal';
 import { Auth } from './components/Auth';
 import { useSupabaseSync } from './hooks/useSupabaseSync';
+import { useTaskNotifications } from './hooks/useTaskNotifications';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 export default function App() {
@@ -38,6 +39,9 @@ export default function App() {
   const [dockPosition, setDockPosition] = useState<DockPosition>('bottom-right');
   const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
   const [soundEnabled, setSoundEnabled] = useState(true);
+
+  // Initialize background notifications
+  const { notificationsEnabled, toggleNotifications } = useTaskNotifications(tasks);
 
   // Filter & Search states
   const [filter, setFilter] = useState<FilterType>('all');
@@ -216,10 +220,12 @@ export default function App() {
         filter={filter}
         selectedCategory={selectedCategory}
         searchQuery={searchQuery}
+        notificationsEnabled={notificationsEnabled}
         onSetFilter={setFilter}
         onSetSelectedCategory={setSelectedCategory}
         onSetSearchQuery={setSearchQuery}
         onToggleSound={() => setSoundEnabled(!soundEnabled)}
+        onToggleNotifications={toggleNotifications}
         onToggleTheme={() =>
           setThemeMode(themeMode === 'dark' ? 'light' : 'dark')
         }

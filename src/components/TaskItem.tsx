@@ -71,12 +71,12 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.15 }}
-      className={`group relative rounded-lg border font-mono transition-all ${
+      className={`group relative rounded-xl border font-mono transition-all ${
         task.completed
-          ? 'bg-zinc-50 dark:bg-[#18181b]/40 border-zinc-200 dark:border-zinc-800/60 opacity-60'
+          ? 'bg-apple-surface/40 border-transparent opacity-60'
           : task.pinned
-          ? 'bg-blue-50/50 dark:bg-[#1c1c20] border-blue-200 dark:border-zinc-700 shadow-sm'
-          : 'bg-white dark:bg-[#18181b] border-zinc-200 dark:border-zinc-800/90 hover:border-zinc-300 dark:hover:border-zinc-700'
+          ? 'bg-apple-blue/10 border-apple-blue/30 shadow-sm'
+          : 'bg-apple-surface border-apple-border hover:bg-apple-surface-hover hover:border-apple-border shadow-sm'
       }`}
     >
       <div className={`p-2.5 ${compact ? 'py-2 px-2.5' : ''}`}>
@@ -86,8 +86,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             onClick={() => onToggleComplete(task.id)}
             className={`shrink-0 flex items-center justify-center h-4 w-4 rounded-sm border transition-all ${
               task.completed
-                ? 'bg-zinc-200 border-zinc-300 dark:bg-zinc-800 dark:border-zinc-700 text-zinc-500'
-                : 'border-zinc-300 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-600 text-transparent hover:text-zinc-300 dark:hover:text-zinc-600'
+                ? 'bg-apple-surface-active border-apple-border-light text-apple-text-muted'
+                : 'border-apple-border hover:border-apple-border-light text-transparent hover:text-apple-text-muted'
             }`}
             title={task.completed ? 'Mark incomplete' : 'Mark complete'}
           >
@@ -101,8 +101,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 <span
                   className={`text-xs transition-all break-words ${
                     task.completed
-                      ? 'line-through text-zinc-500'
-                      : 'text-zinc-900 dark:text-zinc-100 font-medium'
+                      ? 'line-through text-apple-text-muted opacity-60'
+                      : 'text-apple-text font-medium'
                   }`}
                 >
                   {task.title}
@@ -122,10 +122,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               <div className="flex items-center gap-1 shrink-0 opacity-80 group-hover:opacity-100">
                 <button
                   onClick={() => onTogglePin(task.id)}
-                  className={`p-1 rounded transition-colors ${
+                  className={`p-1 rounded transition-all ${
                     task.pinned
-                      ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10'
-                      : 'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      ? 'text-apple-blue bg-apple-surface-active'
+                      : 'text-apple-text-muted hover:text-apple-text hover:bg-apple-surface'
                   }`}
                   title={task.pinned ? 'Unpin task' : 'Pin task'}
                 >
@@ -134,7 +134,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
                 <button
                   onClick={() => onEdit(task)}
-                  className="p-1 rounded text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+                  className="p-1 rounded text-apple-text-muted hover:text-apple-text hover:bg-apple-surface transition-colors"
                   title="Edit task"
                 >
                   <Edit2 className="h-3 w-3" />
@@ -142,7 +142,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
                 <button
                   onClick={() => onDelete(task.id)}
-                  className="p-1 rounded text-zinc-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                  className="p-1 rounded text-apple-text-muted hover:text-red-500 hover:bg-apple-surface transition-colors"
                   title="Delete task"
                 >
                   <Trash2 className="h-3 w-3" />
@@ -151,7 +151,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 {(task.description || totalSubtasks > 0) && (
                   <button
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="p-1 rounded text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors"
+                    className="p-1 rounded text-apple-text-muted hover:text-apple-text hover:bg-apple-surface transition-colors"
+                    title={isExpanded ? 'Collapse' : 'Expand'}
                   >
                     {isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                   </button>
@@ -160,9 +161,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
             </div>
 
             {/* Sub-line metadata */}
-            <div className="mt-1 flex items-center gap-2 text-[11px] text-zinc-500 flex-wrap">
+            <div className="mt-1 flex items-center gap-2 text-[11px] text-apple-text-muted flex-wrap">
               {/* Category */}
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono text-apple-text-muted">
                 <span
                   className="h-1.5 w-1.5 rounded-full inline-block"
                   style={{ backgroundColor: category.color }}
@@ -175,10 +176,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                 <span
                   className={`inline-flex items-center gap-1 text-[10px] font-mono ${
                     dueInfo.isOverdue && !task.completed
-                      ? 'text-red-500 dark:text-red-400'
+                      ? 'text-red-500'
                       : dueInfo.isToday && !task.completed
-                      ? 'text-amber-500 dark:text-amber-400'
-                      : 'text-zinc-500'
+                      ? 'text-orange-500'
+                      : 'text-apple-text-muted'
                   }`}
                 >
                   <Calendar className="h-2.5 w-2.5" />
@@ -190,7 +191,8 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               {totalSubtasks > 0 && (
                 <span
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="cursor-pointer inline-flex items-center gap-1 text-[10px] font-mono text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+                  className="cursor-pointer inline-flex items-center gap-1 text-[10px] font-mono text-apple-text-muted hover:text-apple-text"
+                  title="Start timer"
                 >
                   <CheckCircle2 className="h-2.5 w-2.5 text-emerald-400" />
                   {completedSubtasks}/{totalSubtasks}
@@ -199,7 +201,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
               {/* Estimated minutes */}
               {task.estimatedMinutes && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] text-zinc-500">
+                <span className="inline-flex items-center gap-0.5 text-[10px] text-apple-text-muted">
                   <Clock className="h-2.5 w-2.5" />
                   {task.estimatedMinutes}m
                 </span>
@@ -216,11 +218,11 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.15 }}
-              className="mt-2 pt-2 border-t border-zinc-800/80 text-xs font-mono"
+              className="mt-2 pt-2 border-t border-apple-border text-xs font-mono"
             >
               {/* Description */}
               {task.description && (
-                <p className="text-zinc-600 dark:text-zinc-400 whitespace-pre-wrap mb-2 leading-relaxed text-[11px]">
+                <p className="text-apple-text-muted whitespace-pre-wrap mb-2 leading-relaxed text-[11px]">
                   {task.description}
                 </p>
               )}
@@ -228,13 +230,9 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               {/* Subtasks Progress */}
               {totalSubtasks > 0 && (
                 <div className="mb-2">
-                  <div className="flex justify-between items-center text-[10px] text-zinc-500 mb-1">
-                    <span>subtasks</span>
-                    <span>{subtaskProgress}%</span>
-                  </div>
-                  <div className="w-full h-1 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="w-full h-1 bg-apple-surface-active rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-emerald-500 transition-all duration-200"
+                      className="h-full bg-apple-blue transition-all duration-300"
                       style={{ width: `${subtaskProgress}%` }}
                     />
                   </div>
@@ -242,15 +240,15 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               )}
 
               {/* Subtasks List */}
-              <div className="space-y-1">
+              <div className="space-y-1 mt-2">
                 {task.subtasks.map((sub) => (
                   <div
                     key={sub.id}
-                    className="flex items-center justify-between group/sub bg-zinc-50 dark:bg-[#121215] p-1.5 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800/50"
+                    className="flex items-center justify-between group/sub bg-apple-surface p-1.5 rounded hover:bg-apple-surface-hover"
                   >
                     <button
                       onClick={() => onToggleSubtask(task.id, sub.id)}
-                      className="flex items-center gap-2 text-zinc-700 dark:text-zinc-300 text-left min-w-0 flex-1 text-xs"
+                      className="flex items-center gap-2 text-apple-text text-left min-w-0 flex-1 text-xs"
                     >
                       <div
                         className={`h-3 w-3 rounded flex items-center justify-center border ${
@@ -261,13 +259,13 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                       >
                         {sub.completed && <Check className="h-2 w-2 stroke-[3]" />}
                       </div>
-                      <span className={`truncate text-[11px] ${sub.completed ? 'line-through text-zinc-400 dark:text-zinc-500' : ''}`}>
+                      <span className={`truncate text-[11px] ${sub.completed ? 'line-through text-apple-text-muted' : ''}`}>
                         {sub.title}
                       </span>
                     </button>
                     <button
                       onClick={() => onDeleteSubtask(task.id, sub.id)}
-                      className="opacity-0 group-hover/sub:opacity-100 text-zinc-400 hover:text-red-500 dark:text-zinc-500 dark:hover:text-red-400 p-0.5"
+                      className="opacity-0 group-hover/sub:opacity-100 text-apple-text-muted hover:text-red-500 p-0.5"
                     >
                       <Trash2 className="h-3 w-3" />
                     </button>
@@ -282,12 +280,12 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                   placeholder="+ subtask..."
                   value={newSubtaskTitle}
                   onChange={(e) => setNewSubtaskTitle(e.target.value)}
-                  className="flex-1 px-2 py-1 bg-zinc-50 dark:bg-[#121215] border border-zinc-200 dark:border-zinc-800 rounded text-xs font-mono focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 text-zinc-900 dark:text-zinc-200 placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
+                  className="flex-1 px-2 py-1 bg-apple-surface border border-apple-border rounded text-xs font-mono focus:outline-none focus:border-apple-blue text-apple-text placeholder:text-apple-text-muted/50"
                 />
                 <button
                   type="submit"
                   disabled={!newSubtaskTitle.trim()}
-                  className="px-2 py-1 bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 rounded text-xs font-mono hover:bg-zinc-300 dark:hover:bg-zinc-700 disabled:opacity-30 transition-colors shrink-0"
+                  className="px-2 py-1 bg-apple-surface-active text-apple-text rounded text-xs font-mono hover:bg-apple-surface-hover disabled:opacity-30 transition-colors shrink-0"
                 >
                   <Plus className="h-3 w-3" />
                 </button>
